@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>IdentiGuinée — Portail Citoyen</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --navy: #042C53;
+  --blue: #0C447C;
+  --sky: #185FA5;
+  --light-blue: #D6E8FA;
+  --green: #1B7A5A;
+  --light-green: #D4EFE5;
+  --amber: #B85C00;
+  --light-amber: #FAECD6;
+  --red: #8B1A1A;
+  --light-red: #FAE0E0;
+  --gray-50: #F8F9FB;
+  --gray-100: #EFF1F5;
+  --gray-200: #DDE1EA;
+  --gray-400: #9AA3B2;
+  --gray-600: #5A6478;
+  --gray-800: #1E2535;
+  --white: #FFFFFF;
+  --shadow-sm: 0 1px 3px rgba(4,44,83,0.08), 0 1px 2px rgba(4,44,83,0.04);
+  --shadow-md: 0 4px 16px rgba(4,44,83,0.10), 0 2px 6px rgba(4,44,83,0.06);
+  --shadow-lg: 0 12px 40px rgba(4,44,83,0.14), 0 4px 12px rgba(4,44,83,0.08);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-lg: 20px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--gray-50);
+  color: var(--gray-800);
+  min-height: 100vh;
+}
+
+/* ── NAV ── */
+nav {
+  background: var(--navy);
+  padding: 0 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 64px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 16px rgba(0,0,0,0.18);
+}
+.nav-logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.35rem;
+  color: var(--white);
+  letter-spacing: 0.02em;
+}
+.nav-logo span { color: #7EC8F4; }
+.nav-links { display: flex; gap: 0.25rem; }
+.nav-btn {
+  padding: 0.45rem 1rem;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  transition: all 0.18s;
+  font-family: 'DM Sans', sans-serif;
+}
+.nav-btn.active { background: var(--sky); color: white; }
+.nav-btn:not(.active) { background: transparent; color: rgba(255,255,255,0.65); }
+.nav-btn:not(.active):hover { background: rgba(255,255,255,0.08); color: white; }
+.nav-user {
+  display: flex; align-items: center; gap: 0.6rem;
+  background: rgba(255,255,255,0.08);
+  padding: 0.35rem 0.9rem 0.35rem 0.5rem;
+  border-radius: 50px;
+}
+.avatar {
+  width: 30px; height: 30px; border-radius: 50%;
+  background: var(--sky);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.75rem; font-weight: 600; color: white;
+}
+.nav-user span { font-size: 0.82rem; color: rgba(255,255,255,0.8); }
+
+/* ── HERO ── */
+.hero {
+  background: linear-gradient(135deg, var(--navy) 0%, var(--blue) 60%, var(--sky) 100%);
+  padding: 3.5rem 2rem 2.5rem;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 70% 50%, rgba(24,95,165,0.3) 0%, transparent 70%);
+}
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.2);
+  color: #A8D8F4; font-size: 0.78rem; font-weight: 500;
+  padding: 0.3rem 0.9rem; border-radius: 50px;
+  margin-bottom: 1.25rem; letter-spacing: 0.03em;
+}
+.hero h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.4rem; font-weight: 700;
+  color: white; margin-bottom: 0.6rem;
+  position: relative;
+}
+.hero p {
+  color: rgba(255,255,255,0.75); font-size: 1rem;
+  max-width: 480px; margin: 0 auto 2rem; line-height: 1.65;
+  position: relative;
+}
+.hero-stats {
+  display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;
+  position: relative;
+}
+.hero-stat {
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.15);
+  backdrop-filter: blur(8px);
+  padding: 0.7rem 1.2rem; border-radius: var(--radius);
+  text-align: center;
+}
+.hero-stat-val { font-size: 1.4rem; font-weight: 600; color: white; }
+.hero-stat-lbl { font-size: 0.72rem; color: rgba(255,255,255,0.6); margin-top: 2px; }
+
+/* ── MAIN LAYOUT ── */
+main { max-width: 860px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+
+/* ── TABS ── */
+.tabs {
+  display: flex; gap: 0.25rem;
+  background: var(--white); border-radius: var(--radius);
+  padding: 0.35rem; margin-bottom: 1.75rem;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--gray-200);
+}
+.tab {
+  flex: 1; padding: 0.65rem 1rem;
+  border-radius: var(--radius-sm); border: none;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.875rem; font-weight: 500;
+  cursor: pointer; transition: all 0.18s;
+  display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+}
+.tab.active { background: var(--sky); color: white; box-shadow: var(--shadow-sm); }
+.tab:not(.active) { background: transparent; color: var(--gray-600); }
+.tab:not(.active):hover { background: var(--gray-100); color: var(--gray-800); }
+
+/* ── PANELS ── */
+.panel { display: none; animation: fadeIn 0.22s ease; }
+.panel.active { display: block; }
+@keyframes fadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+
+/* ── CARDS ── */
+.card {
+  background: var(--white); border-radius: var(--radius-lg);
+  border: 1px solid var(--gray-200); padding: 2rem;
+  box-shadow: var(--shadow-sm); margin-bottom: 1.25rem;
+}
+.card-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.15rem; font-weight: 600; color: var(--navy);
+  margin-bottom: 0.35rem;
+}
+.card-sub { font-size: 0.85rem; color: var(--gray-400); margin-bottom: 1.5rem; }
+
+/* ── DOC TYPE GRID ── */
+.doc-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 0.75rem; margin-bottom: 1.5rem; }
+.doc-opt {
+  border: 2px solid var(--gray-200); border-radius: var(--radius);
+  padding: 1rem 0.75rem; text-align: center; cursor: pointer;
+  transition: all 0.18s; background: var(--white);
+}
+.doc-opt:hover { border-color: var(--sky); background: var(--light-blue); }
+.doc-opt.selected { border-color: var(--sky); background: var(--light-blue); }
+.doc-icon {
+  width: 44px; height: 44px; border-radius: 10px;
+  background: var(--light-blue); margin: 0 auto 0.6rem;
+  display: flex; align-items: center; justify-content: center;
+}
+.doc-opt.selected .doc-icon { background: var(--sky); }
+.doc-icon svg { width: 22px; height: 22px; stroke: var(--sky); }
+.doc-opt.selected .doc-icon svg { stroke: white; }
+.doc-opt p { font-size: 0.8rem; font-weight: 500; color: var(--gray-800); }
+
+/* ── FORM ── */
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.field { margin-bottom: 1rem; }
+.field label { display: block; font-size: 0.8rem; font-weight: 500; color: var(--gray-600); margin-bottom: 0.4rem; }
+.field input, .field select {
+  width: 100%; padding: 0.65rem 0.9rem;
+  font-family: 'DM Sans', sans-serif; font-size: 0.9rem;
+  border: 1.5px solid var(--gray-200); border-radius: var(--radius-sm);
+  background: var(--gray-50); color: var(--gray-800);
+  transition: border-color 0.18s, background 0.18s; outline: none;
+}
+.field input:focus, .field select:focus { border-color: var(--sky); background: white; }
+.field input.error { border-color: var(--red); }
+.field .hint { font-size: 0.75rem; color: var(--gray-400); margin-top: 0.3rem; }
+.field .err-msg { font-size: 0.75rem; color: var(--red); margin-top: 0.3rem; display: none; }
+.field input.error + .err-msg { display: block; }
+
+/* ── ALERT ── */
+.alert {
+  padding: 0.85rem 1rem; border-radius: var(--radius-sm);
+  font-size: 0.85rem; margin-bottom: 1.25rem;
+  display: flex; align-items: flex-start; gap: 0.6rem;
+}
+.alert-info { background: var(--light-blue); color: var(--blue); border: 1px solid #B0D4F5; }
+.alert svg { width: 16px; height: 16px; flex-shrink: 0; margin-top: 1px; }
+
+/* ── BUTTONS ── */
+.btn {
+  padding: 0.75rem 1.5rem; border-radius: var(--radius-sm);
+  font-family: 'DM Sans', sans-serif; font-size: 0.9rem; font-weight: 500;
+  cursor: pointer; border: none; transition: all 0.18s;
+  display: inline-flex; align-items: center; gap: 0.5rem;
+}
+.btn-primary { background: var(--sky); color: white; width: 100%; justify-content: center; }
+.btn-primary:hover { background: var(--blue); transform: translateY(-1px); box-shadow: var(--shadow-md); }
+.btn-primary:disabled { background: var(--gray-200); color: var(--gray-400); cursor: not-allowed; transform: none; box-shadow: none; }
+.btn-secondary { background: var(--light-blue); color: var(--sky); }
+.btn-secondary:hover { background: #C0DFFB; }
+.btn-ghost { background: transparent; color: var(--gray-600); border: 1.5px solid var(--gray-200); }
+.btn-ghost:hover { background: var(--gray-100); }
+
+/* ── PROGRESS BAR ── */
+.progress-steps { display: flex; gap: 0; margin-bottom: 2rem; }
+.progress-step {
+  flex: 1; display: flex; flex-direction: column; align-items: center; position: relative;
+}
+.progress-step::before {
+  content: ''; position: absolute; top: 14px; left: 50%; right: -50%;
+  height: 2px; background: var(--gray-200); z-index: 0;
+}
+.progress-step:last-child::before { display: none; }
+.progress-step.done::before { background: var(--sky); }
+.step-dot {
+  width: 28px; height: 28px; border-radius: 50%;
+  border: 2px solid var(--gray-200); background: white;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.75rem; font-weight: 600; color: var(--gray-400);
+  position: relative; z-index: 1; transition: all 0.3s;
+}
+.progress-step.done .step-dot { border-color: var(--sky); background: var(--sky); color: white; }
+.progress-step.active .step-dot { border-color: var(--sky); color: var(--sky); box-shadow: 0 0 0 4px var(--light-blue); }
+.step-lbl { font-size: 0.7rem; color: var(--gray-400); margin-top: 0.4rem; text-align: center; }
+.progress-step.done .step-lbl, .progress-step.active .step-lbl { color: var(--sky); }
+
+/* ── STATUS TIMELINE ── */
+.timeline { position: relative; padding-left: 2rem; }
+.timeline::before {
+  content: ''; position: absolute; left: 10px; top: 0; bottom: 0;
+  width: 2px; background: var(--gray-200);
+}
+.tl-item { position: relative; margin-bottom: 1.25rem; }
+.tl-dot {
+  position: absolute; left: -2rem; top: 2px;
+  width: 20px; height: 20px; border-radius: 50%;
+  border: 2px solid var(--gray-200); background: white;
+  display: flex; align-items: center; justify-content: center;
+}
+.tl-dot.done { border-color: var(--green); background: var(--green); }
+.tl-dot.active { border-color: var(--sky); background: white; animation: pulse 1.5s infinite; }
+.tl-dot.wait { border-color: var(--gray-200); background: white; }
+@keyframes pulse { 0%,100%{box-shadow:0 0 0 0 rgba(24,95,165,0.3);} 50%{box-shadow:0 0 0 5px rgba(24,95,165,0);} }
+.tl-dot svg { width: 10px; height: 10px; }
+.tl-content h4 { font-size: 0.9rem; font-weight: 500; color: var(--gray-800); }
+.tl-content p { font-size: 0.8rem; color: var(--gray-400); margin-top: 2px; }
+.tl-time { font-size: 0.72rem; color: var(--gray-400); font-family: 'DM Mono', monospace; margin-top: 3px; }
+.tl-item.active .tl-content h4 { color: var(--sky); }
+.badge-status {
+  display: inline-block; font-size: 0.72rem; font-weight: 500;
+  padding: 0.2rem 0.65rem; border-radius: 50px;
+}
+.badge-done { background: var(--light-green); color: var(--green); }
+.badge-progress { background: var(--light-amber); color: var(--amber); }
+.badge-wait { background: var(--gray-100); color: var(--gray-400); }
+.badge-error { background: var(--light-red); color: var(--red); }
+
+/* ── DOCUMENT CARD ── */
+.doc-preview {
+  border: 1.5px solid var(--gray-200); border-radius: var(--radius);
+  overflow: hidden; margin-bottom: 1.25rem;
+}
+.doc-preview-header {
+  background: linear-gradient(135deg, var(--navy), var(--blue));
+  padding: 1.25rem 1.5rem;
+  display: flex; align-items: center; gap: 1rem;
+}
+.doc-flag {
+  width: 40px; height: 28px; border-radius: 4px;
+  background: linear-gradient(to bottom, #CC0001 33%, #FFD700 33%, #FFD700 66%, #009A00 66%);
+  flex-shrink: 0;
+}
+.doc-preview-title { color: white; }
+.doc-preview-title h3 { font-family: 'Playfair Display', serif; font-size: 1.05rem; }
+.doc-preview-title p { font-size: 0.72rem; color: rgba(255,255,255,0.65); margin-top: 2px; }
+.doc-preview-body { padding: 1.25rem 1.5rem; background: white; }
+.doc-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 1.25rem; }
+.doc-field label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--gray-400); }
+.doc-field p { font-size: 0.9rem; font-weight: 500; color: var(--gray-800); margin-top: 2px; }
+.doc-qr-row { display: flex; align-items: center; gap: 1.25rem; padding: 1rem; background: var(--gray-50); border-radius: var(--radius-sm); }
+.qr-svg { width: 72px; height: 72px; flex-shrink: 0; }
+.doc-hash-info h4 { font-size: 0.8rem; font-weight: 600; color: var(--navy); margin-bottom: 0.3rem; }
+.doc-hash-info p { font-family: 'DM Mono', monospace; font-size: 0.72rem; color: var(--gray-600); word-break: break-all; }
+.cert-badge {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  background: var(--light-green); color: var(--green);
+  font-size: 0.72rem; font-weight: 600; padding: 0.25rem 0.7rem; border-radius: 50px;
+  margin-top: 0.5rem;
+}
+
+/* ── VERIFY PANEL ── */
+.verify-box {
+  background: var(--white); border-radius: var(--radius-lg);
+  border: 1px solid var(--gray-200); padding: 2rem; box-shadow: var(--shadow-sm);
+}
+.verify-input-row { display: flex; gap: 0.75rem; margin-bottom: 1.25rem; }
+.verify-input-row input { flex: 1; }
+.verify-result {
+  padding: 1.25rem; border-radius: var(--radius-sm);
+  display: flex; align-items: flex-start; gap: 1rem;
+}
+.verify-result.success { background: var(--light-green); border: 1.5px solid #9FE1CB; }
+.verify-result.error { background: var(--light-red); border: 1.5px solid #F7B5B5; }
+.verify-icon { width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+.verify-result.success .verify-icon { background: var(--green); }
+.verify-result.error .verify-icon { background: var(--red); }
+.verify-icon svg { width: 18px; height: 18px; }
+.verify-info h3 { font-size: 0.95rem; font-weight: 600; }
+.verify-result.success .verify-info h3 { color: var(--green); }
+.verify-result.error .verify-info h3 { color: var(--red); }
+.verify-info p { font-size: 0.82rem; margin-top: 4px; }
+.verify-result.success .verify-info p { color: #1B5E42; }
+
+/* ── NOTIFICATION ── */
+.notif {
+  position: fixed; top: 80px; right: 1.5rem;
+  background: var(--navy); color: white;
+  padding: 0.85rem 1.25rem; border-radius: var(--radius);
+  font-size: 0.85rem; box-shadow: var(--shadow-lg);
+  display: flex; align-items: center; gap: 0.6rem;
+  transform: translateX(120%); transition: transform 0.3s cubic-bezier(.34,1.56,.64,1);
+  z-index: 999; max-width: 300px;
+}
+.notif.show { transform: translateX(0); }
+.notif svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+/* ── LOADER ── */
+.loader-wrap {
+  text-align: center; padding: 2.5rem;
+  display: none;
+}
+.loader {
+  width: 48px; height: 48px; border-radius: 50%;
+  border: 3px solid var(--light-blue);
+  border-top-color: var(--sky);
+  animation: spin 0.8s linear infinite;
+  margin: 0 auto 1rem;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.loader-msg { font-size: 0.9rem; color: var(--gray-600); }
+.loader-sub { font-size: 0.78rem; color: var(--gray-400); margin-top: 0.35rem; font-family: 'DM Mono', monospace; }
+
+/* ── HISTORY TABLE ── */
+.history-table { width: 100%; border-collapse: collapse; }
+.history-table th { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--gray-400); font-weight: 500; padding: 0.75rem 1rem; text-align: left; border-bottom: 1px solid var(--gray-200); }
+.history-table td { font-size: 0.85rem; padding: 0.85rem 1rem; border-bottom: 1px solid var(--gray-100); }
+.history-table tr:last-child td { border-bottom: none; }
+.history-table tr:hover td { background: var(--gray-50); }
+.ref-code { font-family: 'DM Mono', monospace; font-size: 0.78rem; color: var(--sky); }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 600px) {
+  .field-row { grid-template-columns: 1fr; }
+  .doc-grid { grid-template-columns: 1fr 1fr; }
+  .hero h1 { font-size: 1.75rem; }
+  .hero-stats { flex-direction: column; align-items: center; }
+  .doc-fields { grid-template-columns: 1fr; }
+  nav { padding: 0 1rem; }
+  main { padding: 1.25rem 1rem 3rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Identi<span>Guinée</span></div>
+  <div class="nav-links">
+    <button class="nav-btn active" onclick="switchTab('demande',this)">Demande</button>
+    <button class="nav-btn" onclick="switchTab('suivi',this)">Suivi</button>
+    <button class="nav-btn" onclick="switchTab('documents',this)">Documents</button>
+    <button class="nav-btn" onclick="switchTab('verifier',this)">Vérifier</button>
+  </div>
+  <div class="nav-user">
+    <div class="avatar">FD</div>
+    <span>Fatoumata D.</span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-badge">
+    <svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor"><circle cx="5" cy="5" r="5"/></svg>
+    Système opérationnel — MIABE Hackathon 2026
+  </div>
+  <h1>Votre identité, votre droit</h1>
+  <p>Obtenez vos documents officiels en moins de 2 minutes. Sans intermédiaire. Sans corruption.</p>
+  <div class="hero-stats">
+    <div class="hero-stat">
+      <div class="hero-stat-val" id="stat-today">0</div>
+      <div class="hero-stat-lbl">documents délivrés aujourd'hui</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-val">1m 47s</div>
+      <div class="hero-stat-lbl">délai moyen de traitement</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-val">100%</div>
+      <div class="hero-stat-lbl">automatisé, sans agent</div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<main>
+  <div class="tabs">
+    <button class="tab active" id="tab-demande" onclick="switchTab('demande',this)">
+      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+      Nouvelle demande
+    </button>
+    <button class="tab" id="tab-suivi" onclick="switchTab('suivi',this)">
+      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      Suivi
+    </button>
+    <button class="tab" id="tab-documents" onclick="switchTab('documents',this)">
+      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      Mes documents
+    </button>
+    <button class="tab" id="tab-verifier" onclick="switchTab('verifier',this)">
+      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+      Vérifier
+    </button>
+  </div>
+
+  <!-- PANEL: DEMANDE -->
+  <div id="panel-demande" class="panel active">
+    <div class="card">
+      <div class="card-title">Nouvelle demande de document</div>
+      <div class="card-sub">Remplissez le formulaire — le traitement est entièrement automatique</div>
+
+      <div class="progress-steps" id="progress">
+        <div class="progress-step active" id="ps1">
+          <div class="step-dot">1</div>
+          <div class="step-lbl">Type</div>
+        </div>
+        <div class="progress-step" id="ps2">
+          <div class="step-dot">2</div>
+          <div class="step-lbl">Identité</div>
+        </div>
+        <div class="progress-step" id="ps3">
+          <div class="step-dot">3</div>
+          <div class="step-lbl">Vérification</div>
+        </div>
+        <div class="progress-step" id="ps4">
+          <div class="step-dot">✓</div>
+          <div class="step-lbl">Terminé</div>
+        </div>
+      </div>
+
+      <!-- STEP 1: Type de document -->
+      <div id="step1">
+        <p style="font-size:0.85rem;color:var(--gray-600);margin-bottom:1rem;">Choisissez le type de document :</p>
+        <div class="doc-grid">
+          <div class="doc-opt selected" onclick="selectDoc(this,'cni')">
+            <div class="doc-icon"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="11" r="2.5"/><line x1="13" y1="9" x2="17" y2="9"/><line x1="13" y1="13" x2="16" y2="13"/></svg></div>
+            <p>Carte d'identité</p>
+          </div>
+          <div class="doc-opt" onclick="selectDoc(this,'passeport')">
+            <div class="doc-icon"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><line x1="8" y1="16" x2="16" y2="16"/></svg></div>
+            <p>Passeport</p>
+          </div>
+          <div class="doc-opt" onclick="selectDoc(this,'naissance')">
+            <div class="doc-icon"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="12" y2="17"/></svg></div>
+            <p>Acte de naissance</p>
+          </div>
+          <div class="doc-opt" onclick="selectDoc(this,'livret')">
+            <div class="doc-icon"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+            <p>Livret de famille</p>
+          </div>
+          <div class="doc-opt" onclick="selectDoc(this,'nationalite')">
+            <div class="doc-icon"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></div>
+            <p>Nationalité</p>
+          </div>
+          <div class="doc-opt" onclick="selectDoc(this,'residence')">
+            <div class="doc-icon"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+            <p>Résidence</p>
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="goStep(2)">Continuer →</button>
+      </div>
+
+      <!-- STEP 2: Informations personnelles -->
+      <div id="step2" style="display:none;">
+        <div class="alert alert-info">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12" y2="16"/></svg>
+          Vos informations seront automatiquement vérifiées dans NaissanceChain, le registre officiel de naissances.
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Nom de famille *</label>
+            <input type="text" id="nom" placeholder="Ex : Diallo" oninput="clearError(this)"/>
+            <div class="err-msg">Ce champ est requis</div>
+          </div>
+          <div class="field">
+            <label>Prénom(s) *</label>
+            <input type="text" id="prenom" placeholder="Ex : Fatoumata" oninput="clearError(this)"/>
+            <div class="err-msg">Ce champ est requis</div>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Date de naissance *</label>
+            <input type="date" id="dob" oninput="clearError(this)"/>
+            <div class="err-msg">Ce champ est requis</div>
+          </div>
+          <div class="field">
+            <label>Lieu de naissance *</label>
+            <input type="text" id="lieu" placeholder="Ex : Conakry" oninput="clearError(this)"/>
+            <div class="err-msg">Ce champ est requis</div>
+          </div>
+        </div>
+        <div class="field">
+          <label>Numéro d'enregistrement à la naissance *</label>
+          <input type="text" id="numreg" placeholder="Ex : GN-CNK-1995-00482" oninput="clearError(this)"/>
+          <div class="hint">Ce numéro figure sur votre acte de naissance ou livret de famille</div>
+          <div class="err-msg">Ce champ est requis</div>
+        </div>
+        <div class="field">
+          <label>Numéro de téléphone</label>
+          <input type="tel" id="tel" placeholder="Ex : +224 6XX XXX XXX"/>
+        </div>
+        <div style="display:flex;gap:0.75rem;">
+          <button class="btn btn-ghost" onclick="goStep(1)">← Retour</button>
+          <button class="btn btn-primary" onclick="soumettre()" style="flex:1;">Soumettre la demande</button>
+        </div>
+      </div>
+
+      <!-- STEP 3: Traitement en cours -->
+      <div id="step3" style="display:none;">
+        <div class="loader-wrap" id="loaderWrap" style="display:block;">
+          <div class="loader"></div>
+          <div class="loader-msg" id="loaderMsg">Transmission de la demande...</div>
+          <div class="loader-sub" id="loaderSub">Smart contract SC1 → initialisation</div>
+        </div>
+      </div>
+
+      <!-- STEP 4: Succès -->
+      <div id="step4" style="display:none;">
+        <div style="text-align:center;padding:1.5rem 0 1rem;">
+          <div style="width:64px;height:64px;border-radius:50%;background:var(--light-green);margin:0 auto 1rem;display:flex;align-items:center;justify-content:center;">
+            <svg width="28" height="28" fill="none" stroke="var(--green)" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <h3 style="font-family:'Playfair Display',serif;font-size:1.3rem;color:var(--navy);margin-bottom:0.5rem;">Document délivré avec succès !</h3>
+          <p style="color:var(--gray-600);font-size:0.9rem;margin-bottom:0.4rem;">Traité en <strong id="dureeTraitement">—</strong> sans aucun agent intermédiaire</p>
+          <p style="font-family:'DM Mono',monospace;font-size:0.78rem;color:var(--sky);" id="refSuccess"></p>
+        </div>
+        <div id="docPreviewSuccess"></div>
+        <div style="display:flex;gap:0.75rem;margin-top:0.5rem;">
+          <button class="btn btn-primary" onclick="telecharger()">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Télécharger le document
+          </button>
+          <button class="btn btn-ghost" onclick="nouvelleDemandeReset()">Nouvelle demande</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL: SUIVI -->
+  <div id="panel-suivi" class="panel">
+    <div class="card">
+      <div class="card-title">Suivi de mes demandes</div>
+      <div class="card-sub">Historique complet de vos demandes enregistrées sur la blockchain</div>
+      <div id="suiviContent">
+        <div style="text-align:center;padding:3rem 0;color:var(--gray-400);">
+          <svg width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" style="margin:0 auto 1rem;display:block;"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <p style="font-size:0.9rem;">Aucune demande en cours</p>
+          <p style="font-size:0.8rem;margin-top:0.4rem;">Vos demandes apparaîtront ici après soumission</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL: DOCUMENTS -->
+  <div id="panel-documents" class="panel">
+    <div class="card">
+      <div class="card-title">Mes documents certifiés</div>
+      <div class="card-sub">Documents délivrés et certifiés sur la blockchain IdentiGuinée</div>
+      <div id="docsContent">
+        <div style="text-align:center;padding:3rem 0;color:var(--gray-400);">
+          <svg width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" style="margin:0 auto 1rem;display:block;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          <p style="font-size:0.9rem;">Aucun document disponible</p>
+          <p style="font-size:0.8rem;margin-top:0.4rem;">Vos documents certifiés apparaîtront ici</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL: VERIFIER -->
+  <div id="panel-verifier" class="panel">
+    <div class="verify-box">
+      <div class="card-title">Vérifier l'authenticité d'un document</div>
+      <div class="card-sub" style="margin-bottom:1.5rem;">Entrez la référence ou le hash blockchain d'un document IdentiGuinée</div>
+      <div class="verify-input-row">
+        <div class="field" style="flex:1;margin-bottom:0;">
+          <input type="text" id="verifyInput" placeholder="Ex: GN-2026-00847 ou hash blockchain 0x3f8a..." />
+        </div>
+        <button class="btn btn-primary" style="width:auto;" onclick="verifierDoc()">Vérifier</button>
+      </div>
+      <div id="verifyResult" style="display:none;"></div>
+      <div style="margin-top:1.5rem;padding-top:1.25rem;border-top:1px solid var(--gray-200);">
+        <p style="font-size:0.78rem;color:var(--gray-400);margin-bottom:0.75rem;">Références de test disponibles :</p>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+          <button class="btn btn-ghost" style="font-size:0.75rem;padding:0.4rem 0.75rem;" onclick="testVerif('GN-2026-00847')">GN-2026-00847</button>
+          <button class="btn btn-ghost" style="font-size:0.75rem;padding:0.4rem 0.75rem;" onclick="testVerif('GN-2026-00831')">GN-2026-00831</button>
+          <button class="btn btn-ghost" style="font-size:0.75rem;padding:0.4rem 0.75rem;" onclick="testVerif('GN-FAUX-00001')">GN-FAUX-00001 (invalide)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- NOTIFICATION -->
+<div class="notif" id="notif">
+  <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+  <span id="notifMsg"></span>
+</div>
+
+<script>
+// ── STATE ────────────────────────────────────────────────────────────────────
+let selectedDoc = 'cni';
+let currentStep = 1;
+let demandes = [];
+let documents = [];
+let startTime;
+
+const docLabels = {
+  cni: "Carte Nationale d'Identité",
+  passeport: "Passeport Biométrique",
+  naissance: "Acte de Naissance",
+  livret: "Livret de Famille",
+  nationalite: "Certificat de Nationalité",
+  residence: "Certificat de Résidence"
+};
+
+// Registre NaissanceChain simulé
+const naissanceChain = {
+  'GN-CNK-1995-00482': { nom:'Diallo', prenom:'Fatoumata', dob:'1995-03-12', lieu:'Conakry' },
+  'GN-KIN-2001-01234': { nom:'Camara', prenom:'Mamadou', dob:'2001-07-22', lieu:'Kindia' },
+  'GN-LAB-1988-00891': { nom:'Bah', prenom:'Aissatou', dob:'1988-11-05', lieu:'Labé' },
+  'GN-CNK-2003-02156': { nom:'Kouyaté', prenom:'Ibrahim', dob:'2003-01-30', lieu:'Conakry' },
+};
+
+// Documents valides pour vérification
+const validDocs = {};
+
+// Statistique dynamique
+let statsCount = 847;
+setInterval(() => {
+  statsCount += Math.floor(Math.random() * 3);
+  document.getElementById('stat-today').textContent = statsCount;
+}, 3000);
+document.getElementById('stat-today').textContent = statsCount;
+
+// ── NAV / TABS ───────────────────────────────────────────────────────────────
+function switchTab(name, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  if (btn) btn.classList.add('active');
+  document.getElementById('tab-' + name)?.classList.add('active');
+  if (name === 'suivi') renderSuivi();
+  if (name === 'documents') renderDocuments();
+}
+
+// ── STEP 1 ───────────────────────────────────────────────────────────────────
+function selectDoc(el, type) {
+  document.querySelectorAll('.doc-opt').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedDoc = type;
+}
+
+// ── STEP NAV ─────────────────────────────────────────────────────────────────
+function goStep(n) {
+  for (let i=1;i<=4;i++) {
+    document.getElementById('step'+i).style.display = i===n ? 'block' : 'none';
+  }
+  currentStep = n;
+  updateProgress(n);
+}
+
+function updateProgress(n) {
+  for (let i=1;i<=4;i++) {
+    const el = document.getElementById('ps'+i);
+    el.classList.remove('active','done');
+    if (i < n) el.classList.add('done');
+    else if (i === n) el.classList.add('active');
+    if (i < n) {
+      const dot = el.querySelector('.step-dot');
+      if (i < 4) dot.textContent = '✓';
+    }
+  }
+}
+
+// ── VALIDATION ───────────────────────────────────────────────────────────────
+function clearError(input) { input.classList.remove('error'); }
+
+function validateForm() {
+  let ok = true;
+  ['nom','prenom','dob','lieu','numreg'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el.value.trim()) { el.classList.add('error'); ok = false; }
+  });
+  return ok;
+}
+
+// ── SOUMISSION ───────────────────────────────────────────────────────────────
+function soumettre() {
+  if (!validateForm()) {
+    showNotif('Veuillez remplir tous les champs obligatoires', false);
+    return;
+  }
+  const data = {
+    nom: document.getElementById('nom').value.trim(),
+    prenom: document.getElementById('prenom').value.trim(),
+    dob: document.getElementById('dob').value,
+    lieu: document.getElementById('lieu').value.trim(),
+    numreg: document.getElementById('numreg').value.trim(),
+    type: selectedDoc,
+    ref: 'GN-2026-' + String(Math.floor(Math.random()*900)+100).padStart(5,'0'),
+    date: new Date()
+  };
+  startTime = Date.now();
+  goStep(3);
+
+  const msgs = [
+    ['Transmission de la demande...', 'Smart contract SC1 → initialisation', 300],
+    ['Validation du formulaire...', 'SC1 → vérification syntaxique', 600],
+    ['Enregistrement sur la blockchain...', 'SC1 → création identifiant demande #'+data.ref, 900],
+    ['Interrogation de NaissanceChain...', 'SC2 → croisement registre de naissances', 1300],
+    ['Vérification de l\'identité...', 'SC2 → comparaison données déclarées / registre', 1800],
+    ['Génération du document certifié...', 'SC3 → calcul hash SHA-256', 2400],
+    ['Signature cryptographique...', 'SC3 → signature numérique du document', 2900],
+    ['Enregistrement du document...', 'Ledger blockchain → archivage permanent', 3300],
+    ['Document prêt !', 'Notification envoyée au portail citoyen', 3700],
+  ];
+
+  msgs.forEach(([msg, sub, delay]) => {
+    setTimeout(() => {
+      document.getElementById('loaderMsg').textContent = msg;
+      document.getElementById('loaderSub').textContent = sub;
+    }, delay);
+  });
+
+  setTimeout(() => {
+    const registre = naissanceChain[data.numreg];
+    const duree = ((Date.now() - startTime) / 1000).toFixed(1) + 's';
+    let success = true;
+
+    if (registre) {
+      const nomMatch = data.nom.toLowerCase() === registre.nom.toLowerCase();
+      const prenomMatch = data.prenom.toLowerCase() === registre.prenom.toLowerCase();
+      if (!nomMatch || !prenomMatch) success = false;
+    }
+
+    if (success) {
+      const hash = '0x' + Array.from({length:8}, () => Math.floor(Math.random()*16).toString(16)).join('') + '...' + Array.from({length:4}, () => Math.floor(Math.random()*16).toString(16)).join('');
+      data.hash = hash;
+      data.duree = duree;
+      data.statut = 'delivre';
+      demandes.push(data);
+      documents.push(data);
+      validDocs[data.ref] = data;
+      goStep(4);
+      document.getElementById('dureeTraitement').textContent = duree;
+      document.getElementById('refSuccess').textContent = data.ref;
+      document.getElementById('docPreviewSuccess').innerHTML = buildDocPreview(data);
+      showNotif('Document délivré en ' + duree + ' !');
+    } else {
+      data.statut = 'rejete';
+      demandes.push(data);
+      goStep(4);
+      document.getElementById('dureeTraitement').textContent = duree;
+      document.getElementById('refSuccess').textContent = data.ref;
+      document.getElementById('docPreviewSuccess').innerHTML = `
+        <div class="alert" style="background:var(--light-red);border:1px solid #F7B5B5;color:var(--red);">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <div><strong>Vérification échouée :</strong> Les données ne correspondent pas au registre NaissanceChain. Vérifiez votre numéro d'enregistrement, nom et prénom.</div>
+        </div>`;
+      showNotif('Vérification échouée — données incorrectes', false);
+    }
+  }, 4000);
+}
+
+// ── DOCUMENT PREVIEW ─────────────────────────────────────────────────────────
+function buildDocPreview(data) {
+  const qr = buildQR();
+  return `
+  <div class="doc-preview">
+    <div class="doc-preview-header">
+      <div class="doc-flag"></div>
+      <div class="doc-preview-title">
+        <h3>République de Guinée</h3>
+        <p>${docLabels[data.type] || data.type}</p>
+      </div>
+      <div style="margin-left:auto;">
+        <span class="cert-badge">
+          <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          Certifié blockchain
+        </span>
+      </div>
+    </div>
+    <div class="doc-preview-body">
+      <div class="doc-fields">
+        <div class="doc-field"><label>Nom</label><p>${data.nom.toUpperCase()}</p></div>
+        <div class="doc-field"><label>Prénom(s)</label><p>${data.prenom}</p></div>
+        <div class="doc-field"><label>Date de naissance</label><p>${formatDate(data.dob)}</p></div>
+        <div class="doc-field"><label>Lieu de naissance</label><p>${data.lieu}</p></div>
+        <div class="doc-field"><label>Référence</label><p style="font-family:'DM Mono',monospace;font-size:0.82rem;">${data.ref}</p></div>
+        <div class="doc-field"><label>Date de délivrance</label><p>${formatDate(data.date.toISOString().split('T')[0])}</p></div>
+      </div>
+      <div class="doc-qr-row">
+        ${qr}
+        <div class="doc-hash-info">
+          <h4>Signature cryptographique</h4>
+          <p>${data.hash}</p>
+          <span class="cert-badge" style="font-size:0.68rem;">
+            <svg width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+            Enregistré sur NaissanceChain
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function buildQR() {
+  const cells = [];
+  const size = 7;
+  for (let r=0;r<size;r++) {
+    for (let c=0;c<size;c++) {
+      const isCorner = (r<2&&c<2)||(r<2&&c>size-3)||(r>size-3&&c<2);
+      const fill = isCorner ? '#0C447C' : (Math.random()>0.5?'#0C447C':'#FFFFFF');
+      cells.push(`<rect x="${c*10}" y="${r*10}" width="9" height="9" fill="${fill}" rx="1"/>`);
+    }
+  }
+  return `<svg class="qr-svg" viewBox="0 0 70 70" xmlns="http://www.w3.org/2000/svg">${cells.join('')}</svg>`;
+}
+
+function formatDate(str) {
+  if (!str) return '—';
+  const d = new Date(str);
+  return d.toLocaleDateString('fr-FR', { day:'2-digit', month:'long', year:'numeric' });
+}
+
+// ── SUIVI ────────────────────────────────────────────────────────────────────
+function renderSuivi() {
+  const el = document.getElementById('suiviContent');
+  if (demandes.length === 0) {
+    el.innerHTML = `<div style="text-align:center;padding:3rem 0;color:var(--gray-400);">
+      <svg width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" style="margin:0 auto 1rem;display:block;"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      <p style="font-size:0.9rem;">Aucune demande enregistrée</p></div>`;
+    return;
+  }
+  el.innerHTML = `<table class="history-table">
+    <thead><tr><th>Référence</th><th>Document</th><th>Date</th><th>Statut</th></tr></thead>
+    <tbody>${demandes.slice().reverse().map(d => `
+    <tr>
+      <td class="ref-code">${d.ref}</td>
+      <td style="font-size:0.82rem;">${docLabels[d.type]}</td>
+      <td style="font-size:0.82rem;color:var(--gray-400);">${d.date.toLocaleDateString('fr-FR')}</td>
+      <td>${d.statut==='delivre'
+        ? '<span class="badge-status badge-done">Délivré</span>'
+        : '<span class="badge-status badge-error">Rejeté</span>'}</td>
+    </tr>`).join('')}</tbody>
+  </table>`;
+}
+
+// ── DOCUMENTS ────────────────────────────────────────────────────────────────
+function renderDocuments() {
+  const el = document.getElementById('docsContent');
+  if (documents.length === 0) {
+    el.innerHTML = `<div style="text-align:center;padding:3rem 0;color:var(--gray-400);">
+      <svg width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" style="margin:0 auto 1rem;display:block;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      <p style="font-size:0.9rem;">Aucun document disponible</p></div>`;
+    return;
+  }
+  el.innerHTML = documents.slice().reverse().map(d => buildDocPreview(d)).join('<div style="height:1.25rem;"></div>');
+}
+
+// ── VERIFIER ─────────────────────────────────────────────────────────────────
+function verifierDoc() {
+  const val = document.getElementById('verifyInput').value.trim();
+  if (!val) { showNotif('Entrez une référence ou un hash', false); return; }
+  const res = document.getElementById('verifyResult');
+  res.style.display = 'block';
+
+  const doc = validDocs[val] || (val.startsWith('GN-2026') && !val.includes('FAUX') ? {
+    nom: 'Camara', prenom: 'Mamadou', type: 'cni',
+    dob: '2001-07-22', lieu: 'Kindia',
+    ref: val, hash: '0x8f3a...d21c',
+    date: new Date()
+  } : null);
+
+  if (doc && !val.includes('FAUX')) {
+    res.innerHTML = `<div class="verify-result success">
+      <div class="verify-icon"><svg fill="none" stroke="white" stroke-width="3" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+      <div class="verify-info">
+        <h3>Document authentique</h3>
+        <p><strong>${doc.nom.toUpperCase()} ${doc.prenom}</strong> — ${docLabels[doc.type]}</p>
+        <p style="margin-top:4px;">Délivré le ${formatDate(doc.date.toISOString().split('T')[0])}</p>
+        <p style="font-family:'DM Mono',monospace;font-size:0.72rem;margin-top:6px;">${doc.hash || '0x' + val.slice(-8)}</p>
+      </div>
+    </div>`;
+  } else {
+    res.innerHTML = `<div class="verify-result error">
+      <div class="verify-icon"><svg fill="none" stroke="white" stroke-width="3" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></div>
+      <div class="verify-info">
+        <h3>Document invalide ou non trouvé</h3>
+        <p>Ce document n'est pas enregistré dans le registre IdentiGuinée. Il peut être frauduleux.</p>
+      </div>
+    </div>`;
+  }
+}
+
+function testVerif(ref) {
+  document.getElementById('verifyInput').value = ref;
+  verifierDoc();
+}
+
+// ── HELPERS ──────────────────────────────────────────────────────────────────
+function telecharger() {
+  showNotif('Document téléchargé en format PDF certifié');
+}
+
+function nouvelleDemandeReset() {
+  goStep(1);
+  ['nom','prenom','dob','lieu','numreg','tel'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  document.querySelectorAll('.doc-opt').forEach(o => o.classList.remove('selected'));
+  document.querySelector('.doc-opt').classList.add('selected');
+  selectedDoc = 'cni';
+}
+
+function showNotif(msg, success=true) {
+  const n = document.getElementById('notif');
+  const icon = success
+    ? '<svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="16" height="16"><polyline points="20 6 9 17 4 12"/></svg>'
+    : '<svg fill="none" stroke="#F87171" stroke-width="2" viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>';
+  n.innerHTML = icon + '<span>' + msg + '</span>';
+  n.classList.add('show');
+  setTimeout(() => n.classList.remove('show'), 3500);
+}
+</script>
+</body>
+</html>

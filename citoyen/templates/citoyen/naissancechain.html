@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>NaissanceChain — Registre de Naissances Blockchain</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Epilogue:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #060D1A;
+  --bg2: #0B1525;
+  --bg3: #0F1E34;
+  --border: rgba(255,255,255,0.07);
+  --border-blue: rgba(56,168,255,0.25);
+  --blue: #38A8FF;
+  --blue-dim: rgba(56,168,255,0.12);
+  --blue-glow: rgba(56,168,255,0.25);
+  --green: #2DCA8C;
+  --green-dim: rgba(45,202,140,0.12);
+  --red: #FF5C5C;
+  --red-dim: rgba(255,92,92,0.12);
+  --amber: #FFB547;
+  --amber-dim: rgba(255,181,71,0.12);
+  --text: #E8EDF5;
+  --text-dim: rgba(232,237,245,0.5);
+  --text-faint: rgba(232,237,245,0.25);
+  --mono: 'JetBrains Mono', monospace;
+}
+*, *::before, *::after { box-sizing: border-box; margin:0; padding:0; }
+
+body {
+  font-family: 'Epilogue', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Grid bg */
+body::before {
+  content:'';
+  position:fixed; inset:0;
+  background-image:
+    linear-gradient(rgba(56,168,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56,168,255,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events:none; z-index:0;
+}
+
+/* ── HEADER ── */
+header {
+  position:sticky; top:0; z-index:100;
+  background: rgba(6,13,26,0.85);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 2rem;
+  display:flex; align-items:center; justify-content:space-between;
+  height:60px;
+}
+.logo {
+  font-family: 'Syne', sans-serif;
+  font-size:1.1rem; font-weight:800;
+  letter-spacing:0.02em;
+}
+.logo span { color: var(--blue); }
+.logo sub { font-size:0.6rem; color:var(--text-dim); vertical-align:middle; font-weight:400; font-family:'Epilogue',sans-serif; }
+.header-badges { display:flex; gap:0.5rem; align-items:center; }
+.hbadge {
+  display:flex; align-items:center; gap:0.4rem;
+  font-size:0.72rem; font-family:var(--mono);
+  padding:0.3rem 0.75rem; border-radius:50px;
+  border:1px solid var(--border-blue);
+  color:var(--blue);
+}
+.dot-live { width:6px; height:6px; border-radius:50%; background:var(--green); animation:blink 1.5s infinite; }
+@keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0.3;} }
+
+/* ── LAYOUT ── */
+.container { max-width:1000px; margin:0 auto; padding:2rem 1.5rem 4rem; position:relative; z-index:1; }
+
+/* ── SECTION TITLE ── */
+.sec-title {
+  font-family:'Syne',sans-serif; font-size:0.7rem; font-weight:700;
+  text-transform:uppercase; letter-spacing:0.15em;
+  color:var(--blue); margin-bottom:1rem;
+  display:flex; align-items:center; gap:0.6rem;
+}
+.sec-title::after { content:''; flex:1; height:1px; background:var(--border-blue); }
+
+/* ── STATS ROW ── */
+.stats-row {
+  display:grid; grid-template-columns:repeat(4,1fr); gap:1rem; margin-bottom:2rem;
+}
+.stat-card {
+  background:var(--bg2); border:1px solid var(--border);
+  border-radius:12px; padding:1.25rem;
+  position:relative; overflow:hidden;
+}
+.stat-card::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:2px;
+  background:linear-gradient(90deg, var(--blue), transparent);
+}
+.stat-val {
+  font-family:'Syne',sans-serif; font-size:2rem; font-weight:700;
+  color:var(--text); margin-bottom:0.25rem;
+}
+.stat-val.green { color:var(--green); }
+.stat-val.red { color:var(--red); }
+.stat-lbl { font-size:0.72rem; color:var(--text-dim); }
+
+/* ── SEARCH BOX ── */
+.search-card {
+  background:var(--bg2); border:1px solid var(--border-blue);
+  border-radius:16px; padding:1.75rem; margin-bottom:2rem;
+  box-shadow: 0 0 40px var(--blue-glow);
+}
+.search-card h2 {
+  font-family:'Syne',sans-serif; font-size:1.1rem; font-weight:700;
+  margin-bottom:0.35rem;
+}
+.search-card p { font-size:0.83rem; color:var(--text-dim); margin-bottom:1.5rem; }
+.search-row { display:flex; gap:0.75rem; margin-bottom:1rem; }
+.search-input {
+  flex:1; padding:0.75rem 1rem;
+  background:var(--bg3); border:1px solid var(--border);
+  border-radius:10px; color:var(--text);
+  font-family:var(--mono); font-size:0.85rem; outline:none;
+  transition:border-color 0.2s;
+}
+.search-input:focus { border-color:var(--blue); }
+.search-input::placeholder { color:var(--text-faint); }
+.btn-search {
+  padding:0.75rem 1.5rem; border-radius:10px;
+  background:var(--blue); color:#060D1A;
+  font-family:'Syne',sans-serif; font-size:0.85rem; font-weight:700;
+  border:none; cursor:pointer; transition:all 0.18s;
+  white-space:nowrap;
+}
+.btn-search:hover { background:#5BBAFF; transform:translateY(-1px); }
+.presets { display:flex; gap:0.5rem; flex-wrap:wrap; }
+.preset-btn {
+  padding:0.35rem 0.85rem; border-radius:50px;
+  background:transparent; border:1px solid var(--border);
+  color:var(--text-dim); font-family:var(--mono); font-size:0.72rem;
+  cursor:pointer; transition:all 0.18s;
+}
+.preset-btn:hover { border-color:var(--blue); color:var(--blue); }
+
+/* ── RESULT CARD ── */
+.result-wrap { margin-bottom:2rem; }
+.result-card {
+  border-radius:16px; overflow:hidden;
+  border:1px solid var(--border);
+  animation: slideIn 0.3s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes slideIn { from{opacity:0;transform:translateY(16px);} to{opacity:1;transform:translateY(0);} }
+
+.result-header {
+  display:flex; align-items:center; gap:1rem;
+  padding:1.25rem 1.5rem;
+}
+.result-header.success { background:linear-gradient(135deg, rgba(45,202,140,0.15), rgba(45,202,140,0.05)); border-bottom:1px solid rgba(45,202,140,0.2); }
+.result-header.failure { background:linear-gradient(135deg, rgba(255,92,92,0.15), rgba(255,92,92,0.05)); border-bottom:1px solid rgba(255,92,92,0.2); }
+.result-icon {
+  width:44px; height:44px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center; flex-shrink:0;
+}
+.result-icon.success { background:var(--green); }
+.result-icon.failure { background:var(--red); }
+.result-icon svg { width:20px; height:20px; }
+.result-title { font-family:'Syne',sans-serif; font-size:1.05rem; font-weight:700; }
+.result-header.success .result-title { color:var(--green); }
+.result-header.failure .result-title { color:var(--red); }
+.result-subtitle { font-size:0.78rem; color:var(--text-dim); margin-top:3px; font-family:var(--mono); }
+
+.result-body { background:var(--bg2); padding:1.5rem; }
+
+/* Pipeline */
+.pipeline { display:flex; align-items:center; gap:0; margin-bottom:1.5rem; overflow-x:auto; }
+.pipeline-step {
+  display:flex; flex-direction:column; align-items:center; min-width:110px;
+  position:relative;
+}
+.pipeline-step + .pipeline-step::before {
+  content:''; position:absolute; left:-24px; top:18px;
+  width:48px; height:2px;
+}
+.pipeline-step + .pipeline-step.ok::before { background:var(--green); }
+.pipeline-step + .pipeline-step.fail::before { background:var(--red); }
+.pipeline-step + .pipeline-step.wait::before { background:var(--border); }
+.p-dot {
+  width:36px; height:36px; border-radius:50%;
+  border:2px solid var(--border);
+  display:flex; align-items:center; justify-content:center;
+  font-family:var(--mono); font-size:0.65rem; font-weight:500;
+  margin-bottom:0.5rem; transition:all 0.3s;
+}
+.p-dot.ok { border-color:var(--green); background:var(--green-dim); color:var(--green); }
+.p-dot.fail { border-color:var(--red); background:var(--red-dim); color:var(--red); }
+.p-dot.wait { color:var(--text-faint); }
+.p-dot.active { border-color:var(--blue); color:var(--blue); animation:pulse-dot 1s infinite; }
+@keyframes pulse-dot { 0%,100%{box-shadow:0 0 0 0 var(--blue-glow);} 50%{box-shadow:0 0 0 6px transparent;} }
+.p-lbl { font-size:0.65rem; color:var(--text-dim); text-align:center; line-height:1.3; }
+.p-lbl.ok { color:var(--green); }
+.p-lbl.fail { color:var(--red); }
+.p-time { font-size:0.6rem; color:var(--text-faint); font-family:var(--mono); margin-top:2px; }
+
+/* Data grid */
+.data-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; margin-bottom:1.25rem; }
+.data-field { background:var(--bg3); border:1px solid var(--border); border-radius:10px; padding:0.85rem 1rem; }
+.data-field label { font-size:0.65rem; text-transform:uppercase; letter-spacing:0.1em; color:var(--text-faint); font-family:var(--mono); }
+.data-field p { font-size:0.9rem; font-weight:500; color:var(--text); margin-top:4px; }
+.data-field .match { font-size:0.7rem; margin-top:4px; display:flex; align-items:center; gap:0.3rem; }
+.data-field .match.ok { color:var(--green); }
+.data-field .match.fail { color:var(--red); }
+.data-field .match svg { width:11px; height:11px; }
+
+/* Hash block */
+.hash-block {
+  background:var(--bg3); border:1px solid var(--border-blue);
+  border-radius:10px; padding:1rem 1.25rem;
+}
+.hash-label { font-size:0.65rem; text-transform:uppercase; letter-spacing:0.1em; color:var(--blue); font-family:var(--mono); margin-bottom:0.5rem; }
+.hash-val { font-family:var(--mono); font-size:0.78rem; color:var(--text); word-break:break-all; line-height:1.6; }
+.hash-row { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+
+/* ── REGISTRE TABLE ── */
+.reg-card {
+  background:var(--bg2); border:1px solid var(--border);
+  border-radius:16px; overflow:hidden; margin-bottom:2rem;
+}
+.reg-header {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:1.25rem 1.5rem; border-bottom:1px solid var(--border);
+}
+.reg-header h3 { font-family:'Syne',sans-serif; font-size:0.95rem; font-weight:700; }
+.reg-count {
+  font-family:var(--mono); font-size:0.72rem;
+  background:var(--blue-dim); color:var(--blue);
+  padding:0.25rem 0.65rem; border-radius:50px;
+  border:1px solid var(--border-blue);
+}
+.reg-table { width:100%; border-collapse:collapse; }
+.reg-table th {
+  padding:0.75rem 1.25rem; text-align:left;
+  font-size:0.65rem; text-transform:uppercase; letter-spacing:0.1em;
+  color:var(--text-faint); font-weight:500; font-family:var(--mono);
+  border-bottom:1px solid var(--border);
+}
+.reg-table td {
+  padding:0.85rem 1.25rem; font-size:0.82rem;
+  border-bottom:1px solid var(--border);
+}
+.reg-table tr:last-child td { border-bottom:none; }
+.reg-table tr { transition:background 0.15s; }
+.reg-table tr:hover td { background:rgba(56,168,255,0.04); cursor:pointer; }
+.reg-table tr.highlight td { background:rgba(45,202,140,0.07); }
+.num-id { font-family:var(--mono); font-size:0.75rem; color:var(--blue); }
+.chain-hash { font-family:var(--mono); font-size:0.68rem; color:var(--text-faint); }
+.status-chip {
+  display:inline-flex; align-items:center; gap:0.3rem;
+  font-size:0.68rem; font-family:var(--mono);
+  padding:0.2rem 0.6rem; border-radius:50px;
+}
+.status-chip.verified { background:var(--green-dim); color:var(--green); border:1px solid rgba(45,202,140,0.3); }
+.status-chip.pending { background:var(--amber-dim); color:var(--amber); border:1px solid rgba(255,181,71,0.3); }
+
+/* ── BLOCKCHAIN FLOW ── */
+.flow-card {
+  background:var(--bg2); border:1px solid var(--border);
+  border-radius:16px; padding:1.75rem; margin-bottom:2rem;
+}
+.flow-card h3 { font-family:'Syne',sans-serif; font-size:0.95rem; margin-bottom:1.5rem; }
+.flow-nodes { display:flex; align-items:center; gap:0; flex-wrap:wrap; }
+.flow-node {
+  background:var(--bg3); border:1px solid var(--border);
+  border-radius:10px; padding:0.85rem 1rem; min-width:140px;
+  text-align:center;
+}
+.flow-node.active-node { border-color:var(--blue); box-shadow:0 0 16px var(--blue-glow); }
+.flow-node.done-node { border-color:var(--green); }
+.fn-icon { font-size:1.2rem; margin-bottom:0.4rem; }
+.fn-label { font-family:'Syne',sans-serif; font-size:0.75rem; font-weight:700; color:var(--text); }
+.fn-sub { font-size:0.65rem; color:var(--text-dim); font-family:var(--mono); margin-top:2px; }
+.flow-arrow {
+  width:40px; display:flex; align-items:center; justify-content:center;
+  color:var(--text-faint); flex-shrink:0;
+}
+.flow-arrow.active-arrow { color:var(--blue); }
+.flow-arrow svg { width:20px; height:20px; }
+
+/* ── LOG ── */
+.log-card {
+  background:var(--bg2); border:1px solid var(--border);
+  border-radius:16px; overflow:hidden;
+}
+.log-header {
+  padding:1rem 1.5rem; border-bottom:1px solid var(--border);
+  display:flex; align-items:center; justify-content:space-between;
+}
+.log-header h3 { font-family:'Syne',sans-serif; font-size:0.85rem; }
+.log-body { padding:1rem 1.5rem; max-height:220px; overflow-y:auto; }
+.log-entry {
+  display:flex; gap:1rem; padding:0.4rem 0;
+  font-family:var(--mono); font-size:0.72rem;
+  border-bottom:1px solid rgba(255,255,255,0.03);
+  animation:fadeLog 0.3s ease;
+}
+@keyframes fadeLog { from{opacity:0;transform:translateX(-8px);} to{opacity:1;transform:translateX(0);} }
+.log-time { color:var(--text-faint); flex-shrink:0; }
+.log-sc { color:var(--blue); flex-shrink:0; min-width:40px; }
+.log-msg { color:var(--text-dim); }
+.log-msg.ok { color:var(--green); }
+.log-msg.err { color:var(--red); }
+
+/* ── LOADING OVERLAY ── */
+.loading-overlay {
+  display:none; position:fixed; inset:0;
+  background:rgba(6,13,26,0.85); backdrop-filter:blur(4px);
+  z-index:200; align-items:center; justify-content:center;
+  flex-direction:column; gap:1rem;
+}
+.loading-overlay.show { display:flex; }
+.spinner {
+  width:48px; height:48px; border-radius:50%;
+  border:2px solid var(--border-blue);
+  border-top-color:var(--blue);
+  animation:spin 0.7s linear infinite;
+}
+@keyframes spin { to{transform:rotate(360deg);} }
+.loading-msg { font-family:var(--mono); font-size:0.85rem; color:var(--blue); }
+.loading-sub { font-size:0.75rem; color:var(--text-dim); font-family:var(--mono); }
+
+@media(max-width:640px) {
+  .stats-row { grid-template-columns:1fr 1fr; }
+  .data-grid { grid-template-columns:1fr 1fr; }
+  .hash-row { grid-template-columns:1fr; }
+  header { padding:0 1rem; }
+  .container { padding:1.25rem 1rem 3rem; }
+  .pipeline { padding-bottom:0.5rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">Naissance<span>Chain</span> <sub>v2.4.1</sub></div>
+  <div class="header-badges">
+    <div class="hbadge"><div class="dot-live"></div>Réseau actif</div>
+    <div class="hbadge" style="display:none" id="nodeCount">3 noeuds</div>
+  </div>
+</header>
+
+<!-- LOADING -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="spinner"></div>
+  <div class="loading-msg" id="loadingMsg">Initialisation...</div>
+  <div class="loading-sub" id="loadingSub">Connexion au réseau blockchain</div>
+</div>
+
+<div class="container">
+
+  <!-- STATS -->
+  <div class="sec-title">Tableau de bord NaissanceChain</div>
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-val" id="totalReg">12 847</div>
+      <div class="stat-lbl">Naissances enregistrées</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val green" id="totalVerif">3 241</div>
+      <div class="stat-lbl">Vérifications aujourd'hui</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val">99.8%</div>
+      <div class="stat-lbl">Taux de correspondance</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val red" id="totalRejet">64</div>
+      <div class="stat-lbl">Rejets (données incorrectes)</div>
+    </div>
+  </div>
+
+  <!-- SEARCH -->
+  <div class="sec-title">Vérification croisée — Smart Contract SC2</div>
+  <div class="search-card">
+    <h2>Interroger NaissanceChain</h2>
+    <p>Entrez le numéro d'enregistrement de naissance pour lancer la vérification automatique via SC2</p>
+    <div class="search-row">
+      <input type="text" class="search-input" id="searchInput" placeholder="GN-CNK-1995-00482" />
+      <button class="btn-search" onclick="lanceVerification()">Vérifier →</button>
+    </div>
+    <div class="presets">
+      <span style="font-size:0.72rem;color:var(--text-faint);font-family:var(--mono);padding:0.35rem 0;">Exemples :</span>
+      <button class="preset-btn" onclick="preset('GN-CNK-1995-00482','Diallo','Fatoumata')">GN-CNK-1995-00482</button>
+      <button class="preset-btn" onclick="preset('GN-KIN-2001-01234','Camara','Mamadou')">GN-KIN-2001-01234</button>
+      <button class="preset-btn" onclick="preset('GN-LAB-1988-00891','Bah','Aissatou')">GN-LAB-1988-00891</button>
+      <button class="preset-btn" onclick="preset('GN-NZE-1978-00234','Kourouma','Sekou')">GN-NZE-1978-00234</button>
+      <button class="preset-btn" onclick="preset('GN-KAN-2005-03891','Traoré','Mariama')">GN-KAN-2005-03891</button>
+      <button class="preset-btn" onclick="preset('GN-FAUX-9999','Inconnu','Inconnu')" style="border-color:rgba(255,92,92,0.3);color:var(--red);">FAUX (test rejet)</button>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div id="resultWrap" class="result-wrap" style="display:none;"></div>
+
+  <!-- REGISTRE -->
+  <div class="sec-title">Registre NaissanceChain — Entrées vérifiées</div>
+  <div class="reg-card">
+    <div class="reg-header">
+      <h3>Actes de naissance enregistrés</h3>
+      <span class="reg-count" id="regCount">5 entrées affichées</span>
+    </div>
+    <table class="reg-table" id="regTable">
+      <thead>
+        <tr>
+          <th>N° Enregistrement</th>
+          <th>Nom complet</th>
+          <th>Date de naissance</th>
+          <th>Lieu</th>
+          <th>Hash bloc</th>
+          <th>Statut</th>
+        </tr>
+      </thead>
+      <tbody id="regBody"></tbody>
+    </table>
+  </div>
+
+  <!-- FLOW -->
+  <div class="sec-title">Architecture de vérification</div>
+  <div class="flow-card">
+    <h3>Flux de traitement SC2 ↔ NaissanceChain</h3>
+    <div class="flow-nodes">
+      <div class="flow-node">
+        <div class="fn-icon">👤</div>
+        <div class="fn-label">Portail Citoyen</div>
+        <div class="fn-sub">soumet les données</div>
+      </div>
+      <div class="flow-arrow"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+      <div class="flow-node active-node">
+        <div class="fn-icon">⚙️</div>
+        <div class="fn-label">Smart Contract SC2</div>
+        <div class="fn-sub">ContratVerification</div>
+      </div>
+      <div class="flow-arrow active-arrow"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+      <div class="flow-node done-node">
+        <div class="fn-icon">🔗</div>
+        <div class="fn-label">NaissanceChain</div>
+        <div class="fn-sub">registre officiel</div>
+      </div>
+      <div class="flow-arrow"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+      <div class="flow-node">
+        <div class="fn-icon">📄</div>
+        <div class="fn-label">Smart Contract SC3</div>
+        <div class="fn-sub">génère le document</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOG -->
+  <div class="sec-title">Journal de vérification en temps réel</div>
+  <div class="log-card">
+    <div class="log-header">
+      <h3>Blockchain Event Log</h3>
+      <span style="font-family:var(--mono);font-size:0.68rem;color:var(--green);">● Live</span>
+    </div>
+    <div class="log-body" id="logBody"></div>
+  </div>
+
+</div>
+
+<script>
+// ── DONNÉES NaissanceChain ────────────────────────────────────────────────────
+const registre = {
+  'GN-CNK-1995-00482': { nom:'Diallo', prenom:'Fatoumata', dob:'12 mars 1995', lieu:'Conakry', hash:'0x3f8a9c2b', bloc:4821 },
+  'GN-KIN-2001-01234': { nom:'Camara', prenom:'Mamadou', dob:'22 juillet 2001', lieu:'Kindia', hash:'0x7d4e1a9f', bloc:6103 },
+  'GN-LAB-1988-00891': { nom:'Bah', prenom:'Aissatou', dob:'05 novembre 1988', lieu:'Labé', hash:'0x2c7b5e3d', bloc:3214 },
+  'GN-NZE-1978-00234': { nom:'Kourouma', prenom:'Sékou', dob:'18 avril 1978', lieu:"N'Zérékoré", hash:'0x9a1f6c8e', bloc:1547 },
+  'GN-KAN-2005-03891': { nom:'Traoré', prenom:'Mariama', dob:'03 janvier 2005', lieu:'Kankan', hash:'0x5e8d2b7a', bloc:8923 },
+  'GN-BOK-1992-00567': { nom:'Soumah', prenom:'Kadiatou', dob:'29 août 1992', lieu:'Boké', hash:'0x1b4f9e6c', bloc:5612 },
+  'GN-CNK-2003-02156': { nom:'Kouyaté', prenom:'Ibrahim', dob:'30 janvier 2003', lieu:'Conakry', hash:'0x8c3d7a2f', bloc:7341 },
+  'GN-FON-1969-00089': { nom:'Guilavogui', prenom:'Pierre', dob:'14 juin 1969', lieu:'Forécariah', hash:'0x4a7e1b9d', bloc:892 },
+};
+
+let nomCandidat = '';
+let prenomCandidat = '';
+let verificationCount = 3241;
+let rejetCount = 64;
+
+// ── INIT ─────────────────────────────────────────────────────────────────────
+window.onload = () => {
+  renderRegistre();
+  startLiveLog();
+  animateStats();
+};
+
+function animateStats() {
+  setInterval(() => {
+    verificationCount += Math.floor(Math.random() * 2) + 1;
+    document.getElementById('totalVerif').textContent = verificationCount.toLocaleString('fr-FR');
+  }, 4000);
+}
+
+function renderRegistre(highlightId) {
+  const tbody = document.getElementById('regBody');
+  const entries = Object.entries(registre);
+  tbody.innerHTML = entries.map(([id, d]) => `
+    <tr class="${id === highlightId ? 'highlight' : ''}" onclick="preset('${id}','${d.nom}','${d.prenom}')">
+      <td class="num-id">${id}</td>
+      <td><strong>${d.nom}</strong> ${d.prenom}</td>
+      <td style="color:var(--text-dim);">${d.dob}</td>
+      <td style="color:var(--text-dim);">${d.lieu}</td>
+      <td class="chain-hash">${d.hash} <span style="color:var(--text-faint);">bloc #${d.bloc}</span></td>
+      <td><span class="status-chip verified"><span style="width:6px;height:6px;border-radius:50%;background:var(--green);display:inline-block;"></span>Vérifié</span></td>
+    </tr>
+  `).join('');
+  document.getElementById('regCount').textContent = entries.length + ' entrées affichées';
+}
+
+// ── PRESET ───────────────────────────────────────────────────────────────────
+function preset(num, nom, prenom) {
+  document.getElementById('searchInput').value = num;
+  nomCandidat = nom;
+  prenomCandidat = prenom;
+}
+
+// ── VÉRIFICATION ─────────────────────────────────────────────────────────────
+function lanceVerification() {
+  const numreg = document.getElementById('searchInput').value.trim();
+  if (!numreg) return;
+
+  const overlay = document.getElementById('loadingOverlay');
+  overlay.classList.add('show');
+
+  const steps = [
+    ['SC1 → transmission demande', 'Réception par SC2...', 300],
+    ['SC2 → décodage de la requête', 'Extraction numéro d\'enregistrement', 600],
+    ['SC2 → connexion NaissanceChain', 'Handshake cryptographique...', 1000],
+    ['NaissanceChain → recherche dans le ledger', 'Bloc #' + (registre[numreg]?.bloc || '???') + ' consulté', 1400],
+    ['NaissanceChain → extraction des données', 'Comparaison champs déclarés / registre', 1800],
+    ['SC2 → calcul du résultat', 'Validation finale...', 2200],
+  ];
+
+  steps.forEach(([msg, sub, delay]) => {
+    setTimeout(() => {
+      document.getElementById('loadingMsg').textContent = msg;
+      document.getElementById('loadingSub').textContent = sub;
+    }, delay);
+  });
+
+  setTimeout(() => {
+    overlay.classList.remove('show');
+    const data = registre[numreg];
+    const success = !!data;
+    afficherResultat(numreg, data, success);
+    renderRegistre(success ? numreg : null);
+    addLog(numreg, success);
+  }, 2600);
+}
+
+// ── RÉSULTAT ─────────────────────────────────────────────────────────────────
+function afficherResultat(numreg, data, success) {
+  const wrap = document.getElementById('resultWrap');
+  wrap.style.display = 'block';
+  const t = Date.now();
+  const duree = (Math.random() * 0.4 + 0.2).toFixed(3);
+
+  if (success) {
+    const nomOk = !nomCandidat || nomCandidat.toLowerCase() === data.nom.toLowerCase();
+    const prenomOk = !prenomCandidat || prenomCandidat.toLowerCase() === data.prenom.toLowerCase();
+    const globalOk = nomOk && prenomOk;
+
+    wrap.innerHTML = `
+    <div class="result-card">
+      <div class="result-header ${globalOk ? 'success' : 'failure'}">
+        <div class="result-icon ${globalOk ? 'success' : 'failure'}">
+          ${globalOk
+            ? '<svg fill="none" stroke="white" stroke-width="3" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>'
+            : '<svg fill="none" stroke="white" stroke-width="2.5" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>'}
+        </div>
+        <div>
+          <div class="result-title">${globalOk ? 'Correspondance confirmée — Identité vérifiée' : 'Discordance détectée — Vérification échouée'}</div>
+          <div class="result-subtitle">NaissanceChain → SC2 | Temps de réponse : ${duree}s | Bloc #${data.bloc}</div>
+        </div>
+      </div>
+      <div class="result-body">
+        <div class="pipeline" style="margin-bottom:1.5rem;">
+          ${buildPipeline(globalOk)}
+        </div>
+        <div class="data-grid">
+          <div class="data-field">
+            <label>N° Enregistrement</label>
+            <p style="font-family:var(--mono);font-size:0.8rem;color:var(--blue);">${numreg}</p>
+            <div class="match ok"><svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Trouvé dans NaissanceChain</div>
+          </div>
+          <div class="data-field">
+            <label>Nom (registre)</label>
+            <p>${data.nom.toUpperCase()}</p>
+            ${nomCandidat ? `<div class="match ${nomOk ? 'ok' : 'fail'}">
+              ${nomOk
+                ? '<svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Correspond'
+                : '<svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>Déclaré : ' + nomCandidat}
+            </div>` : ''}
+          </div>
+          <div class="data-field">
+            <label>Prénom (registre)</label>
+            <p>${data.prenom}</p>
+            ${prenomCandidat ? `<div class="match ${prenomOk ? 'ok' : 'fail'}">
+              ${prenomOk
+                ? '<svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Correspond'
+                : '<svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>Déclaré : ' + prenomCandidat}
+            </div>` : ''}
+          </div>
+          <div class="data-field">
+            <label>Date de naissance</label>
+            <p>${data.dob}</p>
+            <div class="match ok"><svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Confirmée</div>
+          </div>
+          <div class="data-field">
+            <label>Lieu de naissance</label>
+            <p>${data.lieu}</p>
+            <div class="match ok"><svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Confirmé</div>
+          </div>
+          <div class="data-field">
+            <label>Résultat SC2</label>
+            <p style="color:${globalOk ? 'var(--green)' : 'var(--red)'};">${globalOk ? '✓ VALIDÉ' : '✗ REJETÉ'}</p>
+            <div class="match ${globalOk ? 'ok' : 'fail'}">${globalOk ? 'Signal envoyé à SC3' : 'Demande bloquée'}</div>
+          </div>
+        </div>
+        <div class="hash-row">
+          <div class="hash-block">
+            <div class="hash-label">Hash NaissanceChain (bloc #${data.bloc})</div>
+            <div class="hash-val">${data.hash}a4f8e2b3d9c1...</div>
+          </div>
+          <div class="hash-block">
+            <div class="hash-label">Signature SC2</div>
+            <div class="hash-val">0xsc2_${numreg.replace(/-/g,'').toLowerCase()}_${Date.now().toString(16)}</div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  } else {
+    wrap.innerHTML = `
+    <div class="result-card">
+      <div class="result-header failure">
+        <div class="result-icon failure">
+          <svg fill="none" stroke="white" stroke-width="2.5" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </div>
+        <div>
+          <div class="result-title">Numéro d'enregistrement introuvable</div>
+          <div class="result-subtitle">NaissanceChain → SC2 | ${numreg} n'existe pas dans le registre</div>
+        </div>
+      </div>
+      <div class="result-body">
+        <div class="hash-block">
+          <div class="hash-label">Motif de rejet</div>
+          <div class="hash-val" style="color:var(--red);">ERR_NOT_FOUND: Le numéro "${numreg}" n'est référencé dans aucun bloc de NaissanceChain. Demande rejetée par SC2. Signal de rejet transmis au portail citoyen.</div>
+        </div>
+      </div>
+    </div>`;
+    rejetCount++;
+    document.getElementById('totalRejet').textContent = rejetCount;
+  }
+
+  wrap.scrollIntoView({ behavior:'smooth', block:'nearest' });
+}
+
+function buildPipeline(ok) {
+  const steps = [
+    { id:'SC1', label:'SC1\nReception', state: 'ok' },
+    { id:'SC2', label:'SC2\nRequête', state: 'ok' },
+    { id:'NC', label:'Naissance\nChain', state: 'ok' },
+    { id:'CMP', label:'Comparaison\ndonnées', state: ok ? 'ok' : 'fail' },
+    { id:'RES', label:'Résultat\nSC2', state: ok ? 'ok' : 'fail' },
+  ];
+  return steps.map((s, i) => {
+    const arrow = i > 0 ? `<div class="pipeline-step ${s.state}" style="min-width:0;"></div>` : '';
+    return `
+      ${i > 0 ? `<div style="flex:1;height:2px;background:${s.state === 'ok' ? 'var(--green)' : s.state === 'fail' ? 'var(--red)' : 'var(--border)'};min-width:20px;max-width:40px;"></div>` : ''}
+      <div class="pipeline-step ${s.state}">
+        <div class="p-dot ${s.state}">${s.state === 'ok' ? '✓' : s.state === 'fail' ? '✗' : ''}</div>
+        <div class="p-lbl ${s.state}">${s.label.replace('\n', '<br>')}</div>
+      </div>`;
+  }).join('');
+}
+
+// ── LOG LIVE ─────────────────────────────────────────────────────────────────
+const logMessages = [
+  { sc:'SC2', msg:'Requête NaissanceChain reçue — GN-CNK-1995-00482', cls:'ok' },
+  { sc:'NC', msg:'Bloc #4821 consulté — correspondance confirmée', cls:'ok' },
+  { sc:'SC2', msg:'Signal validation → SC3 transmis', cls:'ok' },
+  { sc:'SC2', msg:'Requête NaissanceChain reçue — GN-KIN-2001-01234', cls:'ok' },
+  { sc:'NC', msg:'Bloc #6103 consulté — Camara Mamadou vérifié', cls:'ok' },
+  { sc:'SC2', msg:'Requête NaissanceChain — GN-FAUX-0012', cls:'err' },
+  { sc:'NC', msg:'ERR_NOT_FOUND — numéro introuvable dans le ledger', cls:'err' },
+  { sc:'SC2', msg:'Rejet transmis au portail — aucun document généré', cls:'err' },
+  { sc:'SC2', msg:'Requête NaissanceChain reçue — GN-LAB-1988-00891', cls:'ok' },
+  { sc:'NC', msg:'Bloc #3214 consulté — Bah Aissatou vérifié', cls:'ok' },
+];
+
+let logIdx = 0;
+function startLiveLog() {
+  addInitLogs();
+  setInterval(() => {
+    const entry = logMessages[logIdx % logMessages.length];
+    addLogEntry(entry.sc, entry.msg, entry.cls);
+    logIdx++;
+    verificationCount++;
+    document.getElementById('totalVerif').textContent = verificationCount.toLocaleString('fr-FR');
+  }, 3500);
+}
+
+function addInitLogs() {
+  logMessages.slice(0,4).forEach(e => addLogEntry(e.sc, e.msg, e.cls, true));
+}
+
+function addLogEntry(sc, msg, cls, init=false) {
+  const body = document.getElementById('logBody');
+  const now = new Date().toLocaleTimeString('fr-FR', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+  const el = document.createElement('div');
+  el.className = 'log-entry';
+  el.innerHTML = `<span class="log-time">${now}</span><span class="log-sc">${sc}</span><span class="log-msg ${cls}">${msg}</span>`;
+  body.insertBefore(el, body.firstChild);
+  if (body.children.length > 30) body.removeChild(body.lastChild);
+}
+
+function addLog(numreg, success) {
+  if (success) {
+    addLogEntry('SC2', `Requête reçue — ${numreg}`, 'ok');
+    setTimeout(() => addLogEntry('NC', `Correspondance confirmée — signal → SC3`, 'ok'), 500);
+    setTimeout(() => addLogEntry('SC2', `Validation transmise au portail citoyen`, 'ok'), 1000);
+  } else {
+    addLogEntry('SC2', `Requête reçue — ${numreg}`, 'err');
+    setTimeout(() => addLogEntry('NC', `ERR_NOT_FOUND — numéro introuvable`, 'err'), 500);
+    setTimeout(() => addLogEntry('SC2', `Rejet transmis — aucun document généré`, 'err'), 1000);
+  }
+}
+</script>
+</body>
+</html>
